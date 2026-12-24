@@ -111,3 +111,127 @@
 @media(pointer:coarse){.tds-touch-target::after{width:max(100%,48px);height:max(100%,48px)}}
 @media(forced-colors:active){:where(button,a,input,select,textarea,[role="button"],[role="option"]):focus-visible{outline:3px solid Highlight;outline-offset:2px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Layout source: 621e017a1bf89d8b4c6538624650f26769059fd6 */
+/* TDS portable layout. Generate with node scripts/export-layout.mjs. */
+:root {
+  --spacing: 0.25rem;
+  --spacing-interaction-web: 2.75rem;
+  --spacing-interaction-touch: 3rem;
+  --spacing-cluster-tight: 0.5rem;
+  --spacing-cluster-related: 0.75rem;
+  --spacing-cluster-component: 1rem;
+  --spacing-cluster-section: 1.25rem;
+  --spacing-cluster-major: 2rem;
+}
+:where(body) {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+:where(button, input, textarea, select) { font-family: inherit; }
+:where(button:not([role=switch], [role=checkbox], [role=radio], .touch-target, .tds-touch-target), a[role=button], input:not([type=checkbox], [type=radio], [type=hidden], [type=range]), select, textarea), .interaction-target {
+  min-block-size: var(--tds-action-size, var(--spacing-interaction-web));
+  min-inline-size: var(--tds-action-size, var(--spacing-interaction-web));
+}
+@media (pointer: coarse) {
+  :root { --tds-action-size: var(--spacing-interaction-touch); }
+  :where(input, textarea, select) { font-size: max(1rem, 16px); }
+}
+@layer base {
+  .tds-grid > * { grid-column: 1 / -1; min-width: 0; }
+  .tds-frame { overflow-wrap: anywhere; }
+}
+.t-display {
+  font-size: 2rem;
+  line-height: 2.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.t-page-title {
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.t-section-title {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.t-subsection {
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--foreground-tertiary);
+}
+.t-body {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+.t-body-sm {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--foreground-secondary);
+}
+.t-label {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+.t-table {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.t-caption {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--foreground-tertiary);
+}
+.t-helper {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--foreground-secondary);
+}
+.t-metric {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.t-metric-sm {
+  font-family: var(--font-mono);
+  font-size: 1.0625rem;
+  line-height: 1.375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.t-num {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+.tds-frame {
+  min-width: 0;
+  --inset: calc(var(--spacing) * 4);
+  @media (min-width: 48rem) { --inset: calc(var(--spacing) * 6); }
+  @media (min-width: 64rem) { --inset: calc(var(--spacing) * 8); }
+  padding-left: max(var(--inset), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--inset), env(safe-area-inset-right, 0px));
+}
+.tds-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 3);
+  @media (min-width: 48rem) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 4);
+  }
+  @media (min-width: 64rem) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}

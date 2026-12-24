@@ -10,5 +10,7 @@
     "decorative glow",
     "non-TDS typography",
     "oversized radii"
-  ]
+  ],
+  "layoutSourceCommit": "621e017a1bf89d8b4c6538624650f26769059fd6",
+  "layoutScope": "Portable web foundation"
 }
