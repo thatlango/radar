@@ -409,7 +409,7 @@ function App() {
   return <div className="radar-app">
     <Sidebar view={view} setView={setView} session={session} mobileNav={mobileNav} setMobileNav={setMobileNav} trialDays={trialDays} onNewSearch={() => { setFilters((current) => ({ ...DEFAULT_FILTERS, scope: current.scope === 'mine' ? 'mine' : 'all' })); setSelected(null); setView('discover'); }} />
     <div className="app-stage">
-      <Topbar filters={filters} onSearch={(q) => { setFilters((f) => ({ ...f, q })); if (view !== 'discover') setView('discover'); }} session={session} onAuth={() => setAuthOpen(true)} onLogout={logout} unread={unread} onNotifications={() => setView('profile')} onAI={() => setAiOpen(true)} onMobile={() => setMobileNav(true)} />
+      <Topbar mobileNav={mobileNav} filters={filters} onSearch={(q) => { setFilters((f) => ({ ...f, q })); if (view !== 'discover') setView('discover'); }} session={session} onAuth={() => setAuthOpen(true)} onLogout={logout} unread={unread} onNotifications={() => setView('profile')} onAI={() => setAiOpen(true)} onMobile={() => setMobileNav(true)} />
       <main className="page-stage">
         <AnimatePresence mode="wait">
           {view === 'discover' && <motion.div key="discover" {...pageMotion}><DiscoveryView stats={stats} opportunities={opportunities} loading={opportunityLoading} loadingMore={loadingMore} pageInfo={pageInfo} selected={selected} filters={filters} setFilters={setFilters} priorityQueue={priorityQueue} feedPulse={feedPulse} openOpportunity={openOpportunity} openWorkspace={openWorkspaceAndShow} onShowNew={showNewOpportunities} onRefresh={() => refreshDiscovery(true)} onLoadMore={() => loadOpportunities(filters, { append: true, cursor: pageInfo.nextCursor })} onClose={() => setSelected(null)} onSave={toggleSave} onAI={runOpportunityAI} onWorkspace={startWorkspace} onTrack={saveApplication} busy={busy} session={session} onAuth={() => setAuthOpen(true)} /></motion.div>}
@@ -432,12 +432,38 @@ function App() {
 const pageMotion = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -4 }, transition: { duration: .22 } };
 
 function Sidebar({ view, setView, session, mobileNav, setMobileNav, trialDays, onNewSearch }) {
+  const menu = React.useRef(null);
+  useEffect(() => {
+    if (!mobileNav) return;
+    const trigger = document.querySelector('.mobile-menu');
+    const wide = window.matchMedia('(min-width: 861px)');
+    const resize = () => { if (wide.matches) setMobileNav(false); };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    menu.current?.querySelector('.close-nav')?.focus();
+    wide.addEventListener('change', resize);
+    return () => {
+      wide.removeEventListener('change', resize);
+      document.body.style.overflow = previous;
+      trigger?.focus();
+    };
+  }, [mobileNav, setMobileNav]);
+  function handleKey(e) {
+    if (!mobileNav) return;
+    if (e.key === 'Escape') { e.preventDefault(); setMobileNav(false); }
+    if (e.key !== 'Tab') return;
+    const items = [...menu.current.querySelectorAll('button:enabled,a[href]')].filter(el => el.offsetWidth);
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && e.target === first) { e.preventDefault(); last.focus(); }
+    if (!e.shiftKey && e.target === last) { e.preventDefault(); first.focus(); }
+  }
   return <>
-    <AnimatePresence>{mobileNav && <motion.button className="mobile-scrim" onClick={() => setMobileNav(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />}</AnimatePresence>
-    <aside className={cx('sidebar', mobileNav && 'open')}>
+    <AnimatePresence>{mobileNav && <motion.button tabIndex={-1} aria-label="Dismiss navigation" className="mobile-scrim" onClick={() => setMobileNav(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />}</AnimatePresence>
+    <aside ref={menu} id="radar-navigation" aria-label="Navigation" role={mobileNav ? 'dialog' : undefined} aria-modal={mobileNav || undefined} onKeyDown={handleKey} className={cx('sidebar', mobileNav && 'open')}>
+      {mobileNav && <button type="button" className="close-nav" onClick={() => setMobileNav(false)}>Close menu</button>}
       <div className="brand-lockup"><div className="radar-mark"><span /><span /><i /></div><div><strong>RADAR</strong><small>Opportunity OS</small></div></div>
       <button className="new-search-btn" onClick={() => { onNewSearch(); setMobileNav(false); }}><Plus size={18} /> New search</button>
-      <nav>{Object.entries(VIEW_META).map(([key, item]) => { const Icon = item.icon; return <button key={key} className={cx('nav-button', view === key && 'active')} onClick={() => { setView(key); setMobileNav(false); }}><Icon size={18} /><span>{item.label}</span>{key === 'subscription' && trialDays != null && <em>{trialDays}d</em>}</button>; })}</nav>
+      <nav>{Object.entries(VIEW_META).map(([key, item]) => { const Icon = item.icon; return <button key={key} aria-current={view === key ? 'page' : undefined} className={cx('nav-button', view === key && 'active')} onClick={() => { setView(key); setMobileNav(false); }}><Icon size={18} /><span>{item.label}</span>{key === 'subscription' && trialDays != null && <em>{trialDays}d</em>}</button>; })}</nav>
       <div className="sidebar-fill" />
       <div className="sidebar-card">{session ? <TukuAIIcon size={18} /> : <Sparkles size={18} />}<div><strong>{session ? 'Radar AI is ready' : 'Unlock your Radar'}</strong><small>{session ? 'Ask from any opportunity or workspace.' : 'Sign in to match and prepare applications.'}</small></div></div>
       <div className="sidebar-foot"><span className="pulse-dot" /> Verified opportunity feed</div>
@@ -445,9 +471,9 @@ function Sidebar({ view, setView, session, mobileNav, setMobileNav, trialDays, o
   </>;
 }
 
-function Topbar({ filters, onSearch, session, onAuth, onLogout, unread, onNotifications, onAI, onMobile }) {
+function Topbar({ mobileNav, filters, onSearch, session, onAuth, onLogout, unread, onNotifications, onAI, onMobile }) {
   return <header className="topbar">
-    <button className="mobile-menu" onClick={onMobile} aria-label="Open navigation"><Menu /></button>
+    <button className="mobile-menu" onClick={onMobile} aria-label="Open navigation" aria-expanded={mobileNav} aria-controls="radar-navigation"><Menu /></button>
     <div className="global-search"><Search size={19} /><input aria-label="Search opportunities" value={filters.q} onChange={(e) => onSearch(e.target.value)} placeholder="Search opportunities, organisations, countries…" /></div>
     <div className="top-actions"><button className="icon-btn ai-btn" onClick={onAI} aria-label="Open Radar AI"><TukuAIIcon size={18} /></button><button className="icon-btn" onClick={onNotifications} aria-label="Open notifications"><Bell size={18} />{unread > 0 && <b>{unread > 9 ? '9+' : unread}</b>}</button>{session ? <div className="account-pill"><div className="avatar">{(session.user?.name || session.user?.email || 'R').slice(0,1).toUpperCase()}</div><div><strong>{session.user?.name || 'Radar user'}</strong><small>{session.user?.email}</small></div><button onClick={onLogout}><LogOut size={16} /></button></div> : <button className="button dark" onClick={onAuth}>Sign in</button>}</div>
   </header>;
