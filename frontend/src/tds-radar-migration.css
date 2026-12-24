@@ -33,3 +33,17 @@ html,body,#root{font-family:var(--font-sans)!important;color:var(--foreground)!i
 }
 .button,.new-search-btn{min-height:44px}
 @media(pointer:coarse){.button,.new-search-btn,.icon-btn,.account-pill{min-height:48px}}
+
+[data-product="radar"] .radar-app :is(.eyebrow,.page-title p,.checkline span,.feed-empty p) {
+  color: var(--foreground-secondary) !important;
+}
+[data-product="radar"] .radar-app :is(.quick-chip,.icon-btn,.mobile-menu,.compact-btn,.nav-button) {
+  min-height: var(--tds-action-size, 2.75rem) !important;
+  min-width: var(--tds-action-size, 2.75rem) !important;
+}
+
+@media (max-width:860px) {
+  .radar-app .sidebar:not(.open) { visibility: hidden; }
+  .radar-app .sidebar.open { overflow-y: auto; max-width: 100%; }
+  .radar-app .close-nav { min-height: 3rem; background: var(--surface); color: var(--foreground); border-radius: var(--radius-md); }
+}
